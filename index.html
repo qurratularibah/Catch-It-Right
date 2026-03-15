@@ -1,0 +1,879 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Catch It Right</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --sky-top:#4eb7ff;
+      --sky-mid:#7dd7ff;
+      --sky-low:#ffe7b1;
+      --panel:#0f3b6e;
+      --text:#f8fcff;
+      --muted:#d4ecff;
+      --accent:#ffca3a;
+      --good:#44d98f;
+      --bad:#ff5d7a;
+      --ink:#052447;
+    }
+
+    html, body{
+      height:100%;
+      overflow:hidden;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Nunito", "Trebuchet MS", "Segoe UI", sans-serif;
+      height:100vh;
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      background:
+        radial-gradient(1100px 650px at 10% -120px, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 62%),
+        radial-gradient(900px 420px at 92% 0%, rgba(255,214,110,0.7) 0%, rgba(255,214,110,0) 58%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-low) 100%);
+      color:var(--text);
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:-120px -80px auto;
+      height:340px;
+      pointer-events:none;
+      background:
+        radial-gradient(150px 60px at 12% 45%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 75%),
+        radial-gradient(180px 70px at 36% 50%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 78%),
+        radial-gradient(165px 65px at 58% 44%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 76%),
+        radial-gradient(170px 65px at 84% 52%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0) 76%);
+      animation: drift 22s linear infinite;
+      z-index:0;
+      opacity:.82;
+    }
+    @keyframes drift{
+      from{ transform: translateX(-40px); }
+      to{ transform: translateX(40px); }
+    }
+
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding:12px 16px;
+      background: linear-gradient(180deg, rgba(7,53,110,0.84), rgba(8,60,121,0.72));
+      backdrop-filter: blur(10px);
+      position:relative;
+      z-index:10;
+      border-bottom: 1px solid rgba(255,255,255,0.35);
+      box-shadow: 0 8px 24px rgba(3,38,85,0.2);
+    }
+
+    .stat{
+      display:flex;
+      flex-direction:column;
+      padding:8px 10px;
+      min-width:90px;
+      border-radius: 16px 22px 14px 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.1));
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+      transform: rotate(-1deg);
+    }
+    .stat:nth-child(even){ transform: rotate(1deg); }
+    .stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .stat b{font-size:20px;font-family:"Baloo 2", "Trebuchet MS", sans-serif}
+
+    .btn{
+      padding:10px 14px;
+      border-radius: 24px 28px 22px 26px;
+      border: 1px solid rgba(255,255,255,0.6);
+      background: linear-gradient(180deg, #ffe173, #ffb53f);
+      color:#7a2f02;
+      font-weight:800;
+      font-family:"Baloo 2", "Trebuchet MS", sans-serif;
+      cursor:pointer;
+      box-shadow: 0 6px 16px rgba(173,96,12,0.25);
+    }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+    .wrap{
+      max-width: 980px;
+      width:100%;
+      margin: 10px auto 0;
+      padding: 0 16px 12px;
+      flex:1;
+      display:grid;
+      grid-template-rows: auto 1fr;
+      gap:16px;
+      position:relative;
+      z-index:1;
+      min-height:0;
+    }
+
+    .questionBox{
+      background: linear-gradient(180deg, rgba(8,80,153,0.74), rgba(5,58,116,0.74));
+      border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 26px 36px 24px 34px;
+      padding: 18px;
+      box-shadow: 0 16px 38px rgba(5,49,99,0.28);
+    }
+    .label{
+      display:inline-block;
+      font-size:13px;
+      letter-spacing:.15em;
+      color:#ffe9b0;
+      margin-bottom:6px;
+      font-weight:800;
+    }
+    .prompt{
+      font-size: 28px;
+      font-weight: 700;
+      margin: 6px 0 6px;
+      font-family:"Baloo 2", "Trebuchet MS", sans-serif;
+      text-shadow: 0 3px 0 rgba(1,35,80,0.35);
+    }
+    .hint{
+      color:#f2f9ff;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .game{
+      position:relative;
+      height:100%;
+      min-height:320px;
+      background:
+        radial-gradient(1000px 420px at 50% -120px, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.08) 56%, rgba(255,255,255,0) 74%),
+        linear-gradient(180deg, #63c9ff 0%, #9ae0ff 54%, #f8d595 100%);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: 28px;
+      overflow:hidden;
+      outline:none;
+      box-shadow: 0 18px 38px rgba(7,64,129,0.28);
+    }
+    .game::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      background:
+        radial-gradient(95px 42px at 18% 18%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 74%),
+        radial-gradient(120px 48px at 44% 30%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 76%),
+        radial-gradient(110px 45px at 75% 22%, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0) 76%);
+      animation: cloudDrift 16s ease-in-out infinite alternate;
+    }
+    .game::after{
+      content:"";
+      position:absolute;
+      left:-2%;
+      right:-2%;
+      bottom:-40px;
+      height:145px;
+      background: radial-gradient(55% 120% at 50% 0%, #8ad56f 0%, #6cb451 72%, #5f9f49 100%);
+      border-top: 3px solid rgba(255,255,255,0.35);
+      pointer-events:none;
+      z-index:1;
+    }
+    @keyframes cloudDrift{
+      from{ transform: translateX(-18px); }
+      to{ transform: translateX(18px); }
+    }
+
+    .basket{
+      position:absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 122px;
+      height: 30px;
+      border-radius: 26px 28px 26px 28px;
+      background: linear-gradient(180deg, #fffdfd, #daf3ff);
+      border: 1px solid rgba(255,255,255,0.85);
+      box-shadow: 0 12px 26px rgba(10,87,153,0.22);
+      z-index:3;
+    }
+    .basket::before,
+    .basket::after{
+      content:"";
+      position:absolute;
+      top:9px;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:#58b7ff;
+      opacity:.75;
+    }
+    .basket::before{ left:38px; }
+    .basket::after{ right:38px; }
+
+    .word{
+      position:absolute;
+      top: -40px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(245,252,255,0.88));
+      border: 1px solid rgba(255,255,255,0.85);
+      color:var(--ink);
+      font-family:"Baloo 2", "Trebuchet MS", sans-serif;
+      font-size:18px;
+      letter-spacing:.02em;
+      font-weight: 700;
+      user-select:none;
+      white-space:nowrap;
+      box-shadow: 0 8px 18px rgba(7,78,146,0.14);
+      z-index:2;
+      transform-origin:center;
+      animation: bob 2.2s ease-in-out infinite;
+    }
+    .word::before{
+      content:"";
+      position:absolute;
+      left:18%;
+      top:4px;
+      width:44%;
+      height:35%;
+      border-radius:999px;
+      background: rgba(255,255,255,0.55);
+      filter: blur(1px);
+      pointer-events:none;
+    }
+    .word.bubbleA{
+      border-radius: 28px 36px 26px 34px;
+      transform: rotate(-2deg);
+    }
+    .word.bubbleB{
+      border-radius: 34px 24px 30px 22px;
+      transform: rotate(1.5deg);
+    }
+    .word.bubbleC{
+      border-radius: 26px 30px 34px 22px;
+      transform: rotate(-1deg);
+    }
+    @keyframes bob{
+      0%{ margin-top:0; }
+      50%{ margin-top:-2px; }
+      100%{ margin-top:0; }
+    }
+
+    .pop{
+      position:absolute;
+      left: 50%;
+      top: 64%;
+      transform: translate(-50%,-50%);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      background: rgba(4,57,109,0.8);
+      border: 1px solid rgba(255,255,255,0.65);
+      animation: floatUp .75s ease forwards;
+      pointer-events:none;
+      font-family:"Baloo 2", "Trebuchet MS", sans-serif;
+      z-index:4;
+    }
+    .pop.good{ color: var(--good); }
+    .pop.bad{ color: var(--bad); }
+
+    @keyframes floatUp{
+      from{ opacity:0; transform: translate(-50%,-30%); }
+      to{ opacity:1; transform: translate(-50%,-90%); }
+    }
+
+    .shake{
+      animation: shake .25s linear;
+    }
+    @keyframes shake{
+      0%{transform: translateX(-50%) translateX(0)}
+      25%{transform: translateX(-50%) translateX(-10px)}
+      50%{transform: translateX(-50%) translateX(10px)}
+      75%{transform: translateX(-50%) translateX(-8px)}
+      100%{transform: translateX(-50%) translateX(0)}
+    }
+
+    .overlay{
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(4,42,84,0.5);
+      backdrop-filter: blur(6px);
+      opacity:0; pointer-events:none;
+      transition: opacity .2s ease;
+      z-index:5;
+    }
+    .overlay.show{ opacity:1; pointer-events:auto; }
+    .overlayCard{
+      max-width: 520px;
+      background: linear-gradient(180deg, rgba(7,77,144,0.9), rgba(4,58,112,0.9));
+      border: 1px solid rgba(255,255,255,0.52);
+      border-radius: 22px 36px 24px 34px;
+      padding: 20px;
+      box-shadow: 0 14px 30px rgba(3,30,64,0.28);
+    }
+    .overlayCard h1{
+      margin:0 0 8px;
+      font-size: 30px;
+      font-family:"Baloo 2", "Trebuchet MS", sans-serif;
+      line-height:1.05;
+      color:#fff3c8;
+      text-shadow: 0 3px 0 rgba(0,39,88,0.35);
+    }
+    .overlayCard p, .overlayCard li{ color: var(--muted); }
+    .small{ font-size: 12px; }
+
+    @media (max-width: 700px){
+      .topbar{
+        flex-wrap:wrap;
+      }
+      .stat{
+        min-width:78px;
+      }
+      .prompt{
+        font-size:24px;
+      }
+      .game{
+        min-height:260px;
+      }
+      .word{
+        font-size:16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="stat"><span>Score</span><b id="score">0</b></div>
+    <div class="stat"><span>Streak</span><b id="streak">0</b></div>
+    <div class="stat"><span>Level</span><b id="level">1</b></div>
+    <div class="stat"><span>Time</span><b id="time">45</b>s</div>
+
+    <div style="margin-left:auto; display:flex; gap:8px;">
+      <button id="startBtn" class="btn">Start</button>
+      <button id="pauseBtn" class="btn" disabled>Pause</button>
+      <button id="soundBtn" class="btn">Sound On</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="questionBox" aria-live="polite">
+      <div class="label">TASK</div>
+      <div id="prompt" class="prompt">Press Start to play.</div>
+      <div class="hint">
+        Move: left or right (Arrow / A / D). Catch ONLY the correct words.<br/>
+        Correct: +10 | Wrong: -5 (streak reset) | 10 Levels, 45s each level.
+      </div>
+    </section>
+
+    <section id="game" class="game" tabindex="0" aria-label="Game area">
+      <div id="basket" class="basket" aria-label="Basket"></div>
+
+      <div id="overlay" class="overlay show">
+        <div class="overlayCard">
+          <h1>Catch It Right</h1>
+          <p>Catch the correct words based on each English challenge.</p>
+          <ul>
+            <li>Correct catch: +10</li>
+            <li>Wrong catch: -5 + streak reset</li>
+            <li>10 levels total, each level is 45 seconds</li>
+            <li>Press <b>P</b> to pause/resume</li>
+          </ul>
+          <p class="small">Tip: Click the game area once, then use keyboard.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================
+    // 1) QUESTION BANK (ENGLISH)
+    // =========================
+    const QUESTIONS = [
+      {
+        prompt: "Catch the ADJECTIVE.",
+        correct: ["happy", "beautiful", "strong", "quiet", "brave"],
+        wrong: ["run", "quickly", "table", "because", "jump"]
+      },
+      {
+        prompt: "Catch the VERB.",
+        correct: ["write", "swim", "build", "choose", "decide"],
+        wrong: ["blue", "slowly", "mountain", "kind", "yesterday"]
+      },
+      {
+        prompt: "Catch the PAST TENSE verb.",
+        correct: ["went", "ate", "played", "watched", "studied"],
+        wrong: ["go", "eat", "plays", "watching", "study"]
+      },
+      {
+        prompt: "Catch the PREPOSITION.",
+        correct: ["under", "between", "through", "across", "behind"],
+        wrong: ["happily", "teacher", "sing", "soft", "great"]
+      },
+      {
+        prompt: "Catch the ADVERB.",
+        correct: ["quietly", "quickly", "carefully", "always", "yesterday"],
+        wrong: ["quiet", "quick", "careful", "book", "city"]
+      }
+    ];
+
+    // =========================
+    // 2) GAME LOGIC
+    // =========================
+    const els = {
+      game: document.getElementById("game"),
+      basket: document.getElementById("basket"),
+      score: document.getElementById("score"),
+      streak: document.getElementById("streak"),
+      level: document.getElementById("level"),
+      time: document.getElementById("time"),
+      prompt: document.getElementById("prompt"),
+      startBtn: document.getElementById("startBtn"),
+      pauseBtn: document.getElementById("pauseBtn"),
+      soundBtn: document.getElementById("soundBtn"),
+      overlay: document.getElementById("overlay")
+    };
+
+    const TOTAL_LEVELS = 10;
+    const LEVEL_DURATION = 45;
+    const LEVEL_TOPIC_ORDER = [0, 2, 1, 3, 4, 0, 2, 1, 3, 4];
+
+    const state = {
+      running: false,
+      paused: false,
+      waitingNext: false,
+      finished: false,
+      score: 0,
+      streak: 0,
+      level: 1,
+      timeLeft: LEVEL_DURATION,
+      basketX: 0,
+      basketSpeed: 8,
+      fallSpeed: 1.8,
+      spawnEveryMs: 900,
+      lastSpawn: 0,
+      lastSpawnedText: "",
+      wordQueue: [],
+      words: [],
+      current: null,
+      keys: { left:false, right:false },
+      timerId: null,
+      rafId: null,
+    };
+
+    const audio = {
+      enabled: true,
+      ctx: null,
+      master: null,
+      musicGain: null,
+      sfxGain: null,
+      musicTimer: null,
+      step: 0,
+      tempo: 132
+    };
+
+    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    function ensureAudio() {
+      if (!audio.enabled) return false;
+      if (!audio.ctx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return false;
+        audio.ctx = new Ctx();
+        audio.master = audio.ctx.createGain();
+        audio.musicGain = audio.ctx.createGain();
+        audio.sfxGain = audio.ctx.createGain();
+        audio.master.gain.value = 0.6;
+        audio.musicGain.gain.value = 0.18;
+        audio.sfxGain.gain.value = 0.28;
+        audio.musicGain.connect(audio.master);
+        audio.sfxGain.connect(audio.master);
+        audio.master.connect(audio.ctx.destination);
+      }
+      if (audio.ctx.state === "suspended") audio.ctx.resume();
+      return true;
+    }
+    function playTone(freq, when, dur, type, gainAmount, outputNode) {
+      if (!ensureAudio()) return;
+      const osc = audio.ctx.createOscillator();
+      const gain = audio.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, when);
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(gainAmount, when + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(gain);
+      gain.connect(outputNode);
+      osc.start(when);
+      osc.stop(when + dur + 0.02);
+    }
+    function playMusicStep() {
+      if (!audio.enabled || !state.running || state.paused || !audio.ctx) return;
+      const roots = [261.63, 293.66, 329.63, 392.0];
+      const melodyPattern = [0, 4, 7, 11, 7, 4, 2, 4];
+      const step = audio.step;
+      const when = audio.ctx.currentTime + 0.01;
+      const bar = Math.floor(step / 8) % roots.length;
+      const root = roots[bar];
+      const melodyOffset = melodyPattern[step % melodyPattern.length];
+      const melodyFreq = root * Math.pow(2, melodyOffset / 12);
+      if (step % 2 === 0) {
+        playTone(root / 2, when, 0.14, "triangle", 0.06, audio.musicGain);
+      }
+      playTone(melodyFreq, when, 0.1, "square", 0.035, audio.musicGain);
+      audio.step += 1;
+    }
+    function startMusic() {
+      if (!ensureAudio()) return;
+      if (audio.musicTimer) return;
+      const stepMs = (60 / audio.tempo / 2) * 1000;
+      audio.musicTimer = setInterval(playMusicStep, stepMs);
+    }
+    function stopMusic() {
+      clearInterval(audio.musicTimer);
+      audio.musicTimer = null;
+    }
+    function playGoodSfx() {
+      if (!ensureAudio()) return;
+      const t = audio.ctx.currentTime;
+      playTone(880, t, 0.08, "triangle", 0.15, audio.sfxGain);
+      playTone(1174.66, t + 0.08, 0.1, "triangle", 0.12, audio.sfxGain);
+    }
+    function playBadSfx() {
+      if (!ensureAudio()) return;
+      const t = audio.ctx.currentTime;
+      playTone(320, t, 0.08, "sawtooth", 0.12, audio.sfxGain);
+      playTone(210, t + 0.07, 0.12, "sawtooth", 0.1, audio.sfxGain);
+    }
+    function playLevelClearSfx() {
+      if (!ensureAudio()) return;
+      const t = audio.ctx.currentTime;
+      playTone(523.25, t, 0.1, "triangle", 0.13, audio.sfxGain);
+      playTone(659.25, t + 0.1, 0.1, "triangle", 0.13, audio.sfxGain);
+      playTone(783.99, t + 0.2, 0.16, "triangle", 0.13, audio.sfxGain);
+    }
+    function playFinalClearSfx() {
+      if (!ensureAudio()) return;
+      const t = audio.ctx.currentTime;
+      playTone(523.25, t, 0.1, "triangle", 0.14, audio.sfxGain);
+      playTone(659.25, t + 0.1, 0.1, "triangle", 0.14, audio.sfxGain);
+      playTone(783.99, t + 0.2, 0.1, "triangle", 0.14, audio.sfxGain);
+      playTone(1046.5, t + 0.32, 0.2, "triangle", 0.16, audio.sfxGain);
+    }
+    function toggleSound() {
+      audio.enabled = !audio.enabled;
+      els.soundBtn.textContent = audio.enabled ? "Sound On" : "Sound Off";
+      if (!audio.enabled) {
+        stopMusic();
+        if (audio.ctx) audio.ctx.suspend();
+      } else {
+        ensureAudio();
+        if (state.running && !state.paused) startMusic();
+      }
+    }
+    function getQuestionIndexForLevel(level) {
+      const levelIndex = Math.max(0, Math.min(TOTAL_LEVELS - 1, level - 1));
+      return LEVEL_TOPIC_ORDER[levelIndex] ?? (levelIndex % QUESTIONS.length);
+    }
+
+    function setQuestionByLevel() {
+      const questionIndex = getQuestionIndexForLevel(state.level);
+      state.current = QUESTIONS[questionIndex];
+      els.prompt.textContent = state.current.prompt;
+    }
+
+    function updateHUD() {
+      els.score.textContent = String(state.score);
+      els.streak.textContent = String(state.streak);
+      els.level.textContent = String(state.level);
+      els.time.textContent = String(state.timeLeft);
+    }
+
+    function showPop(text, good=true){
+      const div = document.createElement("div");
+      div.className = `pop ${good ? "good" : "bad"}`;
+      div.textContent = text;
+      els.game.appendChild(div);
+      setTimeout(()=>div.remove(), 800);
+    }
+
+    function clearWords() {
+      for (const w of state.words) w.el.remove();
+      state.words = [];
+    }
+
+    function refillWordQueue() {
+      if (!state.current) return;
+      const combined = [
+        ...state.current.correct.map(text => ({ text, correct: true })),
+        ...state.current.wrong.map(text => ({ text, correct: false }))
+      ];
+      state.wordQueue = shuffle(combined);
+    }
+
+    function resetRun() {
+      clearWords();
+      state.score = 0;
+      state.streak = 0;
+      state.level = 1;
+      state.timeLeft = LEVEL_DURATION;
+      state.waitingNext = false;
+      state.finished = false;
+      state.lastSpawn = 0;
+      state.lastSpawnedText = "";
+      state.wordQueue = [];
+      updateHUD();
+
+      // center basket
+      const gw = els.game.clientWidth;
+      state.basketX = (gw / 2) - (els.basket.clientWidth / 2);
+      els.basket.style.left = `${state.basketX}px`;
+      els.basket.style.transform = `translateX(0)`;
+    }
+
+    function setupLevel() {
+      clearWords();
+      state.timeLeft = LEVEL_DURATION;
+      state.streak = 0;
+      state.lastSpawn = 0;
+      state.fallSpeed = 1.8 + ((state.level - 1) * 0.35);
+      state.spawnEveryMs = Math.max(360, 900 - ((state.level - 1) * 55));
+      setQuestionByLevel();
+      refillWordQueue();
+      updateHUD();
+    }
+
+    function spawnWord(now) {
+      if (now - state.lastSpawn < state.spawnEveryMs) return;
+      state.lastSpawn = now;
+
+      if (!state.wordQueue.length) refillWordQueue();
+      if (!state.wordQueue.length) return;
+
+      const activeTexts = new Set(state.words.map(w => w.text));
+      let nextIndex = state.wordQueue.findIndex(
+        item => !activeTexts.has(item.text) && item.text !== state.lastSpawnedText
+      );
+      if (nextIndex === -1) {
+        nextIndex = state.wordQueue.findIndex(item => !activeTexts.has(item.text));
+      }
+      if (nextIndex === -1) return;
+      const [nextWord] = state.wordQueue.splice(nextIndex, 1);
+      state.lastSpawnedText = nextWord.text;
+      const text = nextWord.text;
+
+      const el = document.createElement("div");
+      el.className = "word";
+      const bubbleStyles = ["bubbleA", "bubbleB", "bubbleC"];
+      el.classList.add(bubbleStyles[Math.floor(Math.random() * bubbleStyles.length)]);
+      el.textContent = text;
+
+      const gw = els.game.clientWidth;
+      els.game.appendChild(el);
+
+      const w = el.offsetWidth;
+      const x = rand(10, Math.max(10, gw - w - 10));
+
+      const obj = { el, x, y: -40, text, correct: nextWord.correct };
+      el.style.left = `${x}px`;
+      el.style.top = `${obj.y}px`;
+
+      state.words.push(obj);
+    }
+
+    function rectsOverlap(r1, r2){
+      return !(r2.left > r1.right || r2.right < r1.left || r2.top > r1.bottom || r2.bottom < r1.top);
+    }
+
+    function handleCatch(wordObj) {
+      const correct = wordObj.correct;
+
+      if (correct) {
+        state.score += 10;
+        state.streak += 1;
+        showPop(`+10`, true);
+        playGoodSfx();
+
+      } else {
+        state.score = Math.max(0, state.score - 5);
+        state.streak = 0;
+        showPop(`-5`, false);
+        playBadSfx();
+
+        els.basket.classList.remove("shake");
+        void els.basket.offsetWidth; // restart animation
+        els.basket.classList.add("shake");
+      }
+
+      updateHUD();
+    }
+
+    function updateBasket() {
+      const gw = els.game.clientWidth;
+      const bw = els.basket.clientWidth;
+
+      if (state.keys.left) state.basketX -= state.basketSpeed;
+      if (state.keys.right) state.basketX += state.basketSpeed;
+
+      state.basketX = clamp(state.basketX, 6, gw - bw - 6);
+      els.basket.style.left = `${state.basketX}px`;
+    }
+
+    function tick(now) {
+      if (!state.running || state.paused) return;
+
+      updateBasket();
+      spawnWord(now);
+
+      const basketRect = els.basket.getBoundingClientRect();
+
+      const remove = [];
+      for (const w of state.words) {
+        w.y += state.fallSpeed;
+        w.el.style.top = `${w.y}px`;
+
+        const r = w.el.getBoundingClientRect();
+        if (rectsOverlap(basketRect, r)) {
+          handleCatch(w);
+          w.el.remove();
+          remove.push(w);
+          continue;
+        }
+
+        // missed: remove if falls beyond bottom
+        if (w.y > els.game.clientHeight + 30) {
+          w.el.remove();
+          remove.push(w);
+        }
+      }
+      if (remove.length) state.words = state.words.filter(x => !remove.includes(x));
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if (!state.running || state.paused) return;
+        state.timeLeft -= 1;
+        updateHUD();
+        if (state.timeLeft <= 0) completeLevel();
+      }, 1000);
+    }
+
+    function beginLevel() {
+      setupLevel();
+      state.running = true;
+      state.paused = false;
+      state.waitingNext = false;
+
+      els.overlay.classList.remove("show");
+      els.pauseBtn.disabled = false;
+      els.startBtn.disabled = true;
+      els.startBtn.textContent = "Start";
+      els.pauseBtn.textContent = "Pause";
+
+      // focus game to capture keys
+      els.game.focus();
+
+      startTimer();
+      cancelAnimationFrame(state.rafId);
+      state.rafId = requestAnimationFrame(tick);
+      startMusic();
+    }
+
+    function startGame() {
+      if (state.finished) {
+        resetRun();
+        beginLevel();
+        return;
+      }
+      if (state.waitingNext) {
+        state.level += 1;
+        beginLevel();
+        return;
+      }
+      resetRun();
+      beginLevel();
+    }
+
+    function togglePause() {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      els.pauseBtn.textContent = state.paused ? "Resume" : "Pause";
+      if (!state.paused) {
+        els.game.focus();
+        cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(tick);
+        startMusic();
+      } else {
+        stopMusic();
+      }
+    }
+
+    function completeLevel() {
+      state.running = false;
+      state.paused = false;
+      clearInterval(state.timerId);
+      cancelAnimationFrame(state.rafId);
+      stopMusic();
+      els.pauseBtn.disabled = true;
+      els.pauseBtn.textContent = "Pause";
+      clearWords();
+
+      els.overlay.classList.add("show");
+      if (state.level >= TOTAL_LEVELS) {
+        state.finished = true;
+        state.waitingNext = false;
+        els.startBtn.disabled = false;
+        els.startBtn.textContent = "Play Again";
+        playFinalClearSfx();
+        els.overlay.querySelector("h1").textContent = "All Levels Cleared!";
+        els.overlay.querySelector("p").textContent = `Final score: ${state.score}. Great run. Click Play Again to restart.`;
+      } else {
+        state.waitingNext = true;
+        els.startBtn.disabled = false;
+        els.startBtn.textContent = "Next Level";
+        playLevelClearSfx();
+        const nextPrompt = QUESTIONS[getQuestionIndexForLevel(state.level + 1)].prompt;
+        els.overlay.querySelector("h1").textContent = `Level ${state.level} Complete`;
+        els.overlay.querySelector("p").textContent = `Score: ${state.score}. Next is Level ${state.level + 1}: ${nextPrompt} Click Next Level to continue.`;
+      }
+    }
+
+    // Controls
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowLeft" || k === "a") state.keys.left = true;
+      if (e.key === "ArrowRight" || k === "d") state.keys.right = true;
+      if (k === "p") togglePause();
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowLeft" || k === "a") state.keys.left = false;
+      if (e.key === "ArrowRight" || k === "d") state.keys.right = false;
+    });
+
+    els.startBtn.addEventListener("click", startGame);
+    els.pauseBtn.addEventListener("click", togglePause);
+    els.soundBtn.addEventListener("click", toggleSound);
+
+    // Click game area to focus
+    els.game.addEventListener("click", () => els.game.focus());
+
+    // Initial
+    updateHUD();
+  </script>
+</body>
+</html>
